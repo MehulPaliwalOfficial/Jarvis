@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import platform
-import sys
 from pathlib import Path
 
 from .app_control import AppController
@@ -29,6 +28,20 @@ def register_safe_capabilities(registry: ToolRegistry, workspace_root: Path | No
         description="Read basic operating-system and Python runtime information.",
         permission=Permission.READ,
         handler=system_status,
+    ))
+    registry.register(ToolSpec(
+        name="apps.list",
+        description="Discover availability of a fixed set of supported desktop applications.",
+        permission=Permission.READ,
+        handler=apps.list_apps,
+    ))
+    registry.register(ToolSpec(
+        name="apps.launch",
+        description="Launch one allowlisted desktop application by ID; never accepts a path or command arguments.",
+        permission=Permission.EXTERNAL,
+        handler=apps.launch,
+        argument_schema={"app_id": "string"},
+        required_arguments=("app_id",),
     ))
     registry.register(ToolSpec(
         name="workspace.list",
