@@ -75,5 +75,16 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(config.app_name, "JARVIS")
 
 
+    def test_desktop_app_launch_is_registered_as_approval_gated(self):
+        registry = ToolRegistry()
+        register_safe_capabilities(registry)
+        self.assertEqual(registry.get("apps.list").permission.value, "read")
+        self.assertEqual(registry.get("apps.launch").permission.value, "external")
+        # The public registry cannot launch an app, even if a caller claims confirmation.
+        result = registry.invoke("apps.launch", confirmed=True, app_id="text-editor")
+        self.assertFalse(result.ok)
+        self.assertTrue(result.requires_confirmation)
+
+
 if __name__ == "__main__":
     unittest.main()
