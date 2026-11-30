@@ -30,9 +30,35 @@ class AppController:
         *,
         which: Callable[[str], str | None] = shutil.which,
         popen: Callable[..., object] = subprocess.Popen,
+        trusted_roots: tuple[Path, ...] | None = None,
     ) -> None:
         self._which = which
         self._popen = popen
+        self._trusted_roots = trusted_roots if trusted_roots is not None else self._default_trusted_roots()
+
+    @staticmethod
+    def _default_trusted_roots() -> tuple[Path, ...]:
+        if os.name == "nt":
+            roots = [
+                Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32",
+                Path(os.environ.get("ProgramFiles", r"C:\Program Files")),
+                Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")),
+                Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "Programs",
+            ]
+        elif os.name == "darwin":
+            roots = [Path("/Applications"), Path("/usr/bin"), Path("/opt/homebrew/bin")]
+        else:
+            roots = [Path("/usr/bin"), Path("/usr/local/bin"), Path("/bin"), Path("/snap/bin")]
+        return tuple(root for root in roots if root.is_absolute())
+
+    def _is_trusted(self, path: Path) -> bool:
+        for root in self._trusted_roots:
+            try:
+                path.relative_to(root.resolve())
+                return True
+            except (ValueError, OSError):
+                continue
+        return False
 
     def _find(self, app_id: str) -> Path | None:
         names = APP_CATALOG.get(app_id)
@@ -43,7 +69,9 @@ class AppController:
             if located:
                 path = Path(located).expanduser()
                 if path.is_absolute() and path.is_file():
-                    return path.resolve()
+                    resolved = path.resolve()
+                    if self._is_trusted(resolved):
+                        return resolved
         # Windows system applications are checked only in the canonical system directory.
         if os.name == "nt" and app_id in {"calculator", "text-editor", "paint"}:
             system_root = os.environ.get("SystemRoot", r"C:\\Windows")
