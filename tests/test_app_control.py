@@ -17,6 +17,7 @@ class AppControllerTests(unittest.TestCase):
         self.controller = AppController(
             which=lambda name: str(self.executable) if name == "notepad.exe" else None,
             popen=self.popen,
+            trusted_roots=(Path(self.temp.name),),
         )
 
     def tearDown(self):
@@ -40,7 +41,7 @@ class AppControllerTests(unittest.TestCase):
         self.popen.assert_not_called()
 
     def test_missing_app_is_not_launched(self):
-        controller = AppController(which=lambda _: None, popen=self.popen)
+        controller = AppController(which=lambda _: None, popen=self.popen, trusted_roots=(Path(self.temp.name),))
         with self.assertRaises(AppControlError):
             controller.launch("text-editor")
         self.popen.assert_not_called()
