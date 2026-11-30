@@ -74,7 +74,7 @@ class AppController:
                         return resolved
         # Windows system applications are checked only in the canonical system directory.
         if os.name == "nt" and app_id in {"calculator", "text-editor", "paint"}:
-            system_root = os.environ.get("SystemRoot", r"C:\\Windows")
+            system_root = os.environ.get("SystemRoot", r"C:\Windows")
             system_path = Path(system_root) / "System32" / names[0]
             if system_path.is_file():
                 return system_path.resolve()
