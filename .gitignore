@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment and credential files
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+Data/.env
+Data/credentials.json
+Data/Credentials.json
+Data/token.json
+
+# Runtime and personal data
+Data/*.json
+Logs/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+PyWhatKit_DB.txt
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

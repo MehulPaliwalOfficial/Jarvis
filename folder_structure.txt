@@ -1,0 +1,311 @@
+Folder PATH listing
+Volume serial number is 5236-900B
+C:.
+|   folder_structure.txt
+|   Main.py
+|   PyWhatKit_DB.txt
+|   Requirements.txt
+|   __init__.py
+|   
++---.vscode
+|       settings.json
+|       
++---Body
+|   |   Listen.py
+|   |   Speak.py
+|   |   Vision.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           Speak.cpython-310.pyc
+|           __init__.cpython-310.pyc
+|           
++---Brain
+|   |   AIBrain.py
+|   |   Critic.py
+|   |   EmotionalMatrix.py
+|   |   IntentRouter.py
+|   |   LLMEngine.py
+|   |   SecurityShield.py
+|   |   TaskPlanner.py
+|   |   VectorMemory.py
+|   |   __init__.py
+|   |   
+|   +---Coherence
+|   |       CoherenceManager.py
+|   |       CoherenceMemory.py
+|   |       ContextFusion.py
+|   |       IdentityCore.py
+|   |       UnifiedState.py
+|   |       
+|   \---__pycache__
+|           AIBrain.cpython-310.pyc
+|           __init__.cpython-310.pyc
+|           
++---Core
+|   |   Config.py
+|   |   EventBridge.py
+|   |   MultiThreadManager.py
+|   |   Paths.py
+|   |   Scheduler.py
+|   |   SelfHeal.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           Config.cpython-310.pyc
+|           __init__.cpython-310.pyc
+|           
++---Data
+|   |   .env
+|   |   AIStudioMemory.json
+|   |   AppCache.json
+|   |   AutomationMemory.json
+|   |   Config.json
+|   |   Contacts.json
+|   |   Credentials.json
+|   |   HardwareDevices.json
+|   |   Memory.json
+|   |   SmartActions.json
+|   |   SmartActionsMemory.json
+|   |   TaskQueue.json
+|   |   Tasks.json
+|   |   token.json
+|   |   UserProfile.json
+|   |   __init__.py
+|   |   
+|   \---GeneratedProjects
+|           dashboard.html
+|           
++---Features
+|   |   AppControl.py
+|   |   CodeWriter.py
+|   |   CommandProcessor.py
+|   |   FileManager.py
+|   |   Market.py
+|   |   MediaControl.py
+|   |   News.py
+|   |   Reminders.py
+|   |   SmartActions.py
+|   |   SmartHome.py
+|   |   SystemControl.py
+|   |   SystemStats.py
+|   |   Weather.py
+|   |   WebSearch.py
+|   |   __init__.py
+|   |   
+|   +---AIStudio
+|   |   |   Architect.py
+|   |   |   Builder.py
+|   |   |   Critic.py
+|   |   |   Executor.py
+|   |   |   Generator.py
+|   |   |   Improver.py
+|   |   |   Intelligence.py
+|   |   |   LoopEngine.py
+|   |   |   Memory.py
+|   |   |   Planner.py
+|   |   |   Reasoner.py
+|   |   |   __init__.py
+|   |   |   
+|   |   \---__pycache__
+|   |           Architect.cpython-310.pyc
+|   |           Builder.cpython-310.pyc
+|   |           Critic.cpython-310.pyc
+|   |           Executor.cpython-310.pyc
+|   |           Generator.cpython-310.pyc
+|   |           Improver.cpython-310.pyc
+|   |           Intelligence.cpython-310.pyc
+|   |           LoopEngine.cpython-310.pyc
+|   |           Memory.cpython-310.pyc
+|   |           Planner.cpython-310.pyc
+|   |           Reasoner.cpython-310.pyc
+|   |           __init__.cpython-310.pyc
+|   |           
+|   +---ArmorLink
+|   |       ALCommandProcessor.py
+|   |       ALConnectionManager.py
+|   |       ALDeviceRegistry.py
+|   |       ALExecutionEngine.py
+|   |       ALFeedbackSystem.py
+|   |       ALLearningEngine.py
+|   |       ALSafetySystem.py
+|   |       ArmorLinkCore.py
+|   |       __init__.py
+|   |       
+|   +---Automation
+|   |   |   AutomationEngine.py
+|   |   |   EventMemory.py
+|   |   |   TaskParser.py
+|   |   |   TaskScheduler.py
+|   |   |   __init__.py
+|   |   |   
+|   |   \---__pycache__
+|   |           EventMemory.cpython-310.pyc
+|   |           TaskParser.cpython-310.pyc
+|   |           TaskScheduler.cpython-310.pyc
+|   |           __init__.cpython-310.pyc
+|   |           
+|   +---Capabilities
+|   |       BaseCapability.py
+|   |       CapabilityLearner.py
+|   |       CapabilityManager.py
+|   |       CapabilityOptimizer.py
+|   |       ExampleCapability.py
+|   |       
+|   +---Communication
+|   |   |   Config.py
+|   |   |   ContactsManager.py
+|   |   |   Email.py
+|   |   |   SocialMedia.py
+|   |   |   WhatsApp.py
+|   |   |   __init__.py
+|   |   |   
+|   |   \---__pycache__
+|   |           Contacts.cpython-310.pyc
+|   |           ContactsManager.cpython-310.pyc
+|   |           __init__.cpython-310.pyc
+|   |           
+|   +---Creative
+|   |   |   __init__.py
+|   |   |   
+|   |   +---Audio
+|   |   |       AudioEnhancer.py
+|   |   |       MusicGenerator.py
+|   |   |       SoundEffectGenerator.py
+|   |   |       VoiceCloner.py
+|   |   |       VoiceGenerator.py
+|   |   |       
+|   |   +---Content
+|   |   |       BlogWriter.py
+|   |   |       CaptionWriter.py
+|   |   |       Copywriter.py
+|   |   |       IdeaGenerator.py
+|   |   |       ScriptGenerator.py
+|   |   |       StoryGenerator.py
+|   |   |       
+|   |   +---Design
+|   |   |       BannerGenerator.py
+|   |   |       BrandKitGenerator.py
+|   |   |       LogoGenerator.py
+|   |   |       PosterGenerator.py
+|   |   |       UIUXGenerator.py
+|   |   |       
+|   |   +---Image
+|   |   |   |   EngineSelector.py
+|   |   |   |   ImageEditor.py
+|   |   |   |   ImageEnhancer.py
+|   |   |   |   ImageGenerator.py
+|   |   |   |   StyleTransfer.py
+|   |   |   |   ThumbnailGenerator.py
+|   |   |   |   
+|   |   |   +---Engines
+|   |   |   |   |   LocalEngine.py
+|   |   |   |   |   OpenAIEngine.py
+|   |   |   |   |   StabilityEngine.py
+|   |   |   |   |   
+|   |   |   |   \---__pycache__
+|   |   |   |           LocalEngine.cpython-310.pyc
+|   |   |   |           OpenAIEngine.cpython-310.pyc
+|   |   |   |           StabilityEngine.cpython-310.pyc
+|   |   |   |           
+|   |   |   +---Prompt
+|   |   |   |   |   PromptEnhancer.py
+|   |   |   |   |   
+|   |   |   |   \---__pycache__
+|   |   |   |           PromptEnhancer.cpython-310.pyc
+|   |   |   |           
+|   |   |   +---Quality
+|   |   |   |   |   ImageScorer.py
+|   |   |   |   |   
+|   |   |   |   \---__pycache__
+|   |   |   |           ImageScorer.cpython-310.pyc
+|   |   |   |           
+|   |   |   \---__pycache__
+|   |   |           EngineSelector.cpython-310.pyc
+|   |   |           ImageGenerator.cpython-310.pyc
+|   |   |           
+|   |   +---Presentation
+|   |   |       ContentStructurer.py
+|   |   |       PPTGenerator.py
+|   |   |       SlideDesigner.py
+|   |   |       TemplateEngine.py
+|   |   |       
+|   |   +---Reels
+|   |   |       CaptionGenerator.py
+|   |   |       HashtagEngine.py
+|   |   |       ReelGenerator.py
+|   |   |       ScenePlanner.py
+|   |   |       ScriptWriter.py
+|   |   |       TrendAnalyzer.py
+|   |   |       
+|   |   +---Social
+|   |   |       AnalyticsReader.py
+|   |   |       EngagementOptimizer.py
+|   |   |       PlatformAdapter.py
+|   |   |       PostScheduler.py
+|   |   |       
+|   |   +---Utils
+|   |   |       AssetManager.py
+|   |   |       FileExporter.py
+|   |   |       FormatConverter.py
+|   |   |       PromptTemplates.py
+|   |   |       
+|   |   +---Video
+|   |   |       AnimationEngine.py
+|   |   |       SceneBuilder.py
+|   |   |       VideoEditor.py
+|   |   |       VideoEnhancer.py
+|   |   |       VideoGenerator.py
+|   |   |       
+|   |   \---__pycache__
+|   |           __init__.cpython-310.pyc
+|   |           
+|   +---HardwareRobotics
+|   |   |   Controller.py
+|   |   |   DeviceManager.py
+|   |   |   Executor.py
+|   |   |   __init__.py
+|   |   |   
+|   |   +---Connections
+|   |   |   |   BluetoothConnection.py
+|   |   |   |   SerialConnection.py
+|   |   |   |   __init__.py
+|   |   |   |   
+|   |   |   \---__pycache__
+|   |   |           BluetoothConnection.cpython-310.pyc
+|   |   |           SerialConnection.cpython-310.pyc
+|   |   |           __init__.cpython-310.pyc
+|   |   |           
+|   |   \---__pycache__
+|   |           Controller.cpython-310.pyc
+|   |           DeviceManager.cpython-310.pyc
+|   |           Executor.cpython-310.pyc
+|   |           __init__.cpython-310.pyc
+|   |           
+|   +---Security
+|   |       AuthManager.py
+|   |       FaceAuth.py
+|   |       SecuritySystem.py
+|   |       VoiceAuth.py
+|   |       __init__.py
+|   |       
+|   \---__pycache__
+|           SystemStats.cpython-310.pyc
+|           __init__.cpython-310.pyc
+|           
++---GUI
+|       MainUI.py
+|       Overlays.py
+|       __init__.py
+|       
++---Logs
+|       Diagnostics.log
+|       Security.log
+|       __init__.py
+|       
+\---Server
+    |   App.py
+    |   WebSocket.py
+    |   __init__.py
+    |   
+    \---Templates

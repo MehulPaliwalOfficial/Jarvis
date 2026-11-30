@@ -1,0 +1,30 @@
+# =====================================================================
+# SYSTEM JARVIS CORE DEPENDENCY PROTOCOLS (STARK INDUSTRIES GRADE)
+# =====================================================================
+
+# Sensory Perception & Media Grid Architecture
+speech_recognition
+openai-whisper
+edge-tts
+pygame
+opencv-python
+
+# Cognitive Subsystems, Neural Handlers & API Links
+google-generativeai
+deep-translator
+python-dotenv
+
+# Native OS Overrides, Automation & Hardware Execution Matrices
+psutil
+pywin32
+pywhatkit
+paho-mqtt
+pyserial
+
+# Interface Network Infrastructure & Server Architecture
+fastapi
+uvicorn
+PyQt6
+
+cd C:\Users\mehul\Downloads\Jarvis
+tree /f /a > folder_structure.txt
