@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from .security import Permission
-from .tools import ToolRegistry, ToolResult
+from .tools import ToolRegistry, ToolResult, _EXECUTION_AUTHORITY
 
 
 def _canonical_action(tool_name: str, arguments: dict[str, Any]) -> str:
@@ -39,7 +39,7 @@ class ApprovalStore:
         return sqlite3.connect(self.database_path, timeout=10)
 
     def approve(self, tool_name: str, arguments: dict[str, Any]) -> str:
-        """Issue only after a trusted UI has received an explicit user approval."""
+        """Issue only after a trusted interface has received explicit user approval."""
         action = _canonical_action(tool_name, arguments)
         action_hash = hashlib.sha256(action.encode("utf-8")).hexdigest()
         token = secrets.token_urlsafe(32)
@@ -102,6 +102,8 @@ class ToolExecutionService:
             if not confirmed:
                 self.approvals.audit(tool_name, arguments, "rejected: approval missing, expired, or mismatched")
                 return ToolResult(False, error="A valid, unexpired approval for this exact action is required.", requires_confirmation=True)
-        result = self.registry.invoke(tool_name, confirmed=confirmed, **arguments)
+        result = self.registry._invoke(
+            tool_name, confirmed=confirmed, authority=_EXECUTION_AUTHORITY, **arguments
+        )
         self.approvals.audit(tool_name, arguments, "success" if result.ok else "failed")
         return result
