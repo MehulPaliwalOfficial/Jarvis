@@ -10,6 +10,7 @@ from .security import Permission, SecurityPolicy
 
 ToolHandler = Callable[..., Any]
 _TOOL_NAME = re.compile(r"^[a-z][a-z0-9_.-]{1,63}$")
+_EXECUTION_AUTHORITY = object()
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,7 +78,7 @@ class ToolRegistry:
                 "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
                 "number": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v),
                 "boolean": lambda v: isinstance(v, bool),
-                "object": lambda v: isinstance(v, dict),
+                "object": lambda v: isinstance(v, dict) and len(v) <= 50,
                 "array": lambda v: isinstance(v, list) and len(v) <= 100,
             }[expected]
             if not valid(value):
@@ -97,12 +98,18 @@ class ToolRegistry:
         ]
 
     def invoke(self, name: str, *, confirmed: bool = False, **kwargs: Any) -> ToolResult:
+        """Public invocation is read-only; side effects must pass the approval gateway."""
+        return self._invoke(name, confirmed=confirmed, authority=None, **kwargs)
+
+    def _invoke(self, name: str, *, confirmed: bool, authority: object | None, **kwargs: Any) -> ToolResult:
         tool = self._tools.get(name)
         if tool is None:
             return ToolResult(False, error=f"Unknown tool: {name}")
         validation_error = self.validate_arguments(name, kwargs)
         if validation_error:
             return ToolResult(False, error=validation_error)
+        if tool.permission is not Permission.READ and authority is not _EXECUTION_AUTHORITY:
+            return ToolResult(False, error="Side-effecting tools must use the approval gateway.", requires_confirmation=True)
         decision = self._policy.evaluate(tool.permission, confirmed=confirmed)
         if not decision.allowed:
             return ToolResult(False, error=decision.reason, requires_confirmation=decision.requires_confirmation)
