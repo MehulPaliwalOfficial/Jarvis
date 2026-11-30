@@ -33,7 +33,8 @@ Feature adapters (workspace, browser, apps, automation, communication)
 - `jarvis_core/security.py`: permission decisions; arbitrary execution is denied.
 - `jarvis_core/tools.py`: typed registry; public invocation cannot authorize side effects.
 - `jarvis_core/approval.py`: expiring, one-use approvals bound to exact arguments and SQLite audit events.
-- `jarvis_core/capabilities.py`: system status and workspace capabilities.
+- `jarvis_core/capabilities.py`: system status, workspace, and allowlisted desktop app capabilities.
+- `jarvis_core/app_control.py`: fixed-ID application discovery and launch without shell execution or caller-supplied arguments.
 - `jarvis_core/workspace.py`: path-confined local file operations with size and entry limits.
 - `jarvis_core/memory.py`: explicit local SQLite memory CRUD; semantic retrieval is not implemented.
 - `jarvis_core/conversations.py`: isolated, persistent SQLite sessions.
@@ -60,7 +61,7 @@ Arbitrary execution remains disabled.
 ## Next milestones
 
 1. Add safe read-only browser/search integrations with tests and per-service scopes.
-2. Add application discovery and allowlisted app launching with explicit approval.
+2. Expand allowlisted application discovery carefully; current launch support is limited to fixed app IDs and explicit approval.
 3. Add interruptible voice input/output.
 4. Add semantic memory and document indexing behind a replaceable backend.
 5. Add a desktop control center and scoped MCP connectors.
