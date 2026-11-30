@@ -19,9 +19,9 @@ Provider interface ---- Local conversation and opt-in memory
         |
 Intent interpretation and structured action proposals
         |
-Permission policy and confirmation interface
+Permission policy and one-time approval service
         |
-Typed capability registry
+Typed capability registry + argument validation + audit log
         |
 Feature adapters (files, browser, apps, automation, communication)
 ```
@@ -31,7 +31,9 @@ Feature adapters (files, browser, apps, automation, communication)
 - `jarvis_core/config.py`: environment-driven configuration.
 - `jarvis_core/logging_config.py`: centralized rotating logs.
 - `jarvis_core/security.py`: permission decisions; arbitrary execution is denied.
-- `jarvis_core/tools.py`: typed capability registry and enforcement boundary.
+- `jarvis_core/tools.py`: typed capability registry and strict argument validation.
+- `jarvis_core/approval.py`: expiring, one-use approvals bound to exact arguments and SQLite audit events.
+- `jarvis_core/capabilities.py`: basic read-only OS/Python status capability.
 - `jarvis_core/memory.py`: explicit local SQLite memory CRUD; semantic retrieval is not implemented.
 - `jarvis_core/conversations.py`: isolated, persistent SQLite sessions.
 - `jarvis_core/providers/`: provider-neutral contract plus OpenAI-compatible and Gemini REST adapters.
@@ -51,22 +53,29 @@ default and can be enabled with `JARVIS_MEMORY_ENABLED=true`. Memory entries are
 only added through explicit application calls; the chat loop does not silently
 save personal details.
 
-## Planning contract
+## Planning and execution boundary
 
 The planner returns a bounded JSON plan. Each step must name a registered tool,
 have a short purpose, and use JSON-compatible arguments. Unknown tools, malformed
 plans, excessive nesting, and plans that mix clarification with actions are rejected.
-A plan is a proposal only. A separate approval interface and execution service must
-be implemented before any action can run.
+
+The execution gateway validates arguments again at the boundary. Read-only tools
+can run directly. Side-effecting tools require an expiring, one-use approval token
+bound to the exact tool name and canonical arguments. Approval tokens are hashed in
+the local database, and tool attempts are recorded in an audit table. Arbitrary
+execution remains denied. The approval issuer must only be called by a trusted UI
+after the user explicitly approves a clearly displayed action. The present CLI does
+not yet provide that approval UI, so side-effecting capabilities are not exposed.
 
 ## Next milestones
 
-1. Add schemas for tool arguments and an auditable approval service.
-2. Migrate safe read-only adapters (system status, weather/search) with tests.
-3. Add voice input/output as interruptible asynchronous services.
-4. Add semantic memory and document indexing behind a replaceable backend.
-5. Add desktop UI and MCP connectors with per-tool access scopes.
-6. Consider multi-agent planning only after one-agent task execution is reliable.
+1. Add a safe workspace file adapter with path containment and read-size limits.
+2. Add a CLI/desktop confirmation interface that previews exact effects before issuing approvals.
+3. Migrate safe read-only adapters (weather/search) with tests.
+4. Add voice input/output as interruptible asynchronous services.
+5. Add semantic memory and document indexing behind a replaceable backend.
+6. Add desktop UI and MCP connectors with per-tool access scopes.
+7. Consider multi-agent planning only after one-agent task execution is reliable.
 
 ## External design references
 

@@ -4,6 +4,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from . import __version__
+from .approval import ApprovalStore, ToolExecutionService
+from .capabilities import register_safe_capabilities
 from .chat import ChatService
 from .config import JarvisConfig
 from .conversations import ConversationStore
@@ -33,6 +35,9 @@ class JarvisRuntime:
         self.logger = configure_logging(self.config.logs_dir, self.config.log_level)
         self.policy = SecurityPolicy()
         self.tools = ToolRegistry(self.policy)
+        register_safe_capabilities(self.tools)
+        self.approvals = ApprovalStore(self.config.database_path)
+        self.execution = ToolExecutionService(self.tools, self.approvals)
         self.conversations = ConversationStore(self.config.database_path)
         self.memory = MemoryStore(self.config.database_path)
         self.provider: ModelProvider | None = provider
