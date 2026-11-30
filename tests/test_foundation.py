@@ -40,14 +40,15 @@ class ToolRegistryTests(unittest.TestCase):
         self.assertTrue(result.ok)
         self.assertEqual(result.value, "ok")
 
-    def test_write_tool_requires_confirmation(self) -> None:
+    def test_write_tool_cannot_be_authorized_through_public_registry(self) -> None:
         registry = ToolRegistry()
         registry.register(ToolSpec("write.note", "Write note", Permission.WRITE, lambda: "saved"))
         denied = registry.invoke("write.note")
         self.assertFalse(denied.ok)
         self.assertTrue(denied.requires_confirmation)
-        allowed = registry.invoke("write.note", confirmed=True)
-        self.assertTrue(allowed.ok)
+        also_denied = registry.invoke("write.note", confirmed=True)
+        self.assertFalse(also_denied.ok)
+        self.assertTrue(also_denied.requires_confirmation)
 
     def test_duplicate_tool_is_rejected(self) -> None:
         registry = ToolRegistry()
