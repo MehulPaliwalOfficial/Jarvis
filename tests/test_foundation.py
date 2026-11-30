@@ -1,0 +1,70 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from jarvis_core.memory import MemoryStore
+from jarvis_core.security import Permission, SecurityPolicy
+from jarvis_core.tools import ToolRegistry, ToolSpec
+
+
+class SecurityPolicyTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.policy = SecurityPolicy()
+
+    def test_read_is_allowed_without_confirmation(self) -> None:
+        decision = self.policy.evaluate(Permission.READ)
+        self.assertTrue(decision.allowed)
+        self.assertFalse(decision.requires_confirmation)
+
+    def test_write_requires_confirmation(self) -> None:
+        decision = self.policy.evaluate(Permission.WRITE)
+        self.assertFalse(decision.allowed)
+        self.assertTrue(decision.requires_confirmation)
+
+    def test_confirmed_write_is_allowed(self) -> None:
+        self.assertTrue(self.policy.evaluate(Permission.WRITE, confirmed=True).allowed)
+
+    def test_arbitrary_execution_is_denied_even_when_confirmed(self) -> None:
+        decision = self.policy.evaluate(Permission.EXECUTE, confirmed=True)
+        self.assertFalse(decision.allowed)
+
+
+class ToolRegistryTests(unittest.TestCase):
+    def test_read_tool_runs(self) -> None:
+        registry = ToolRegistry()
+        registry.register(ToolSpec("read.status", "Read status", Permission.READ, lambda: "ok"))
+        result = registry.invoke("read.status")
+        self.assertTrue(result.ok)
+        self.assertEqual(result.value, "ok")
+
+    def test_write_tool_requires_confirmation(self) -> None:
+        registry = ToolRegistry()
+        registry.register(ToolSpec("write.note", "Write note", Permission.WRITE, lambda: "saved"))
+        denied = registry.invoke("write.note")
+        self.assertFalse(denied.ok)
+        self.assertTrue(denied.requires_confirmation)
+        allowed = registry.invoke("write.note", confirmed=True)
+        self.assertTrue(allowed.ok)
+
+    def test_duplicate_tool_is_rejected(self) -> None:
+        registry = ToolRegistry()
+        spec = ToolSpec("read.status", "Read status", Permission.READ, lambda: "ok")
+        registry.register(spec)
+        with self.assertRaises(ValueError):
+            registry.register(spec)
+
+
+class MemoryStoreTests(unittest.TestCase):
+    def test_explicit_memory_lifecycle(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            store = MemoryStore(Path(directory) / "memory.sqlite3")
+            memory_id = store.remember("User prefers concise summaries")
+            self.assertEqual(len(store.search("concise")), 1)
+            self.assertTrue(store.forget(memory_id))
+            self.assertEqual(store.search("concise"), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

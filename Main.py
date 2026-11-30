@@ -1,25 +1,9 @@
-from Features.Creative.Image.Engines.LocalEngine import LocalEngine
+"""Backward-compatible project entry point.
 
-
-def test_local_only():
-    engine = LocalEngine()
-
-    print("Checking local availability...")
-    print("AVAILABLE:", engine.available())
-
-    if not engine.available():
-        print("❌ Local engine not available")
-        return
-
-    print("⚡ Generating image using LOCAL only...")
-
-    engine.generate(
-        prompt="A futuristic robot in neon cyberpunk city, ultra detailed",
-        save_path="local_test.png"
-    )
-
-    print("✅ Image generated: local_test.png")
+Use this file or run_jarvis.py to start the safe runtime foundation.
+"""
+from jarvis_core.cli import main
 
 
 if __name__ == "__main__":
-    test_local_only()
+    raise SystemExit(main())
