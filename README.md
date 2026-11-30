@@ -14,6 +14,7 @@ The `foundation/runtime-v1` development line contains:
 - provider-neutral chat orchestration (OpenAI-compatible and Gemini REST adapters)
 - structured action planning with strict validation
 - confined workspace list, read, search, and create-new-file capabilities
+- allowlisted desktop app discovery and approval-gated launch (fixed app IDs; no shell or custom arguments)
 - CLI launcher, automated tests, and CI workflow
 
 This is an early development build. Voice, vision, desktop UI, browser automation,
@@ -54,11 +55,16 @@ matching saved memories as model context; memory writes remain explicit.
 
 - `/plan <request>` creates a proposal only.
 - `/run <request>` creates a proposal, displays each step, and executes it.
-- Read-only workspace operations can run without approval.
+- Read-only workspace and allowlisted app discovery can run without approval.
+- Launching a supported desktop app requires a separate explicit approval for that app ID.
 - Creating a new workspace file requires typing `YES` after reviewing the exact
   action. Each side-effecting step has its own one-time approval.
 - Existing files are never overwritten. Delete and arbitrary code/shell execution
   are not available.
+
+Desktop app capabilities:
+- `apps.list`: report availability of a small fixed catalogue of common applications.
+- `apps.launch`: launch one catalogue ID after approval; it never accepts executable paths or command-line arguments and never invokes a shell.
 
 Workspace capabilities:
 - `workspace.list`: list up to 100 entries in a workspace directory.
