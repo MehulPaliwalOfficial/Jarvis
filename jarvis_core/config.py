@@ -46,6 +46,12 @@ class JarvisConfig:
     def database_path(self) -> Path:
         return self.data_dir / "jarvis.sqlite3"
 
+    @property
+    def workspace_dir(self) -> Path:
+        configured = os.getenv("JARVIS_WORKSPACE")
+        return (Path(configured).expanduser() if configured else self.data_dir / "workspace").resolve()
+
     def ensure_directories(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.logs_dir.mkdir(parents=True, exist_ok=True)
+        self.workspace_dir.mkdir(parents=True, exist_ok=True)
