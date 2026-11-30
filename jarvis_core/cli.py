@@ -1,12 +1,29 @@
-"""Minimal conversational launcher for the JARVIS runtime."""
+"""Conversational launcher for the JARVIS runtime."""
 from __future__ import annotations
 
 from dataclasses import asdict
 import uuid
 
+from .planning import PlanValidationError
 from .providers import create_provider
 from .providers.base import ProviderError
 from .runtime import JarvisRuntime
+
+
+def _show_plan(plan) -> None:
+    print(f"\\nPlan: {plan.title}")
+    print(plan.summary)
+    if plan.needs_clarification:
+        print(f"JARVIS needs clarification: {plan.clarification_question}")
+        return
+    if not plan.steps:
+        print("No registered capability can perform this request yet. No actions were taken.")
+        return
+    for index, step in enumerate(plan.steps, 1):
+        print(f"{index}. {step.purpose}")
+        print(f"   Tool: {step.tool} | Permission: {step.permission}")
+        print(f"   Arguments: {step.arguments}")
+    print("\\nThis is a proposal only. Nothing has been executed.")
 
 
 def main() -> int:
@@ -15,21 +32,21 @@ def main() -> int:
         try:
             runtime.connect_provider(create_provider(runtime.config.provider, runtime.config.model))
         except ProviderError as exc:
-            print(f"\nJARVIS: {exc}")
+            print(f"\\nJARVIS: {exc}")
             print("Set JARVIS_PROVIDER and the matching API key, then launch again.")
             return 2
 
     session_id = uuid.uuid4().hex
     status = runtime.status()
-    print(f"\n{status.name} v{status.version} | provider: {runtime.provider.name} | model: {runtime.provider.model}")
+    print(f"\\n{status.name} v{status.version} | provider: {runtime.provider.name} | model: {runtime.provider.model}")
     print("Conversation is stored locally. Memory recall is opt-in.")
-    print("Commands: /help, /status, /new, /quit")
+    print("Commands: /help, /status, /new, /plan <request>, /quit")
 
     while True:
         try:
-            user_text = input("\nYou > ").strip()
+            user_text = input("\\nYou > ").strip()
         except (EOFError, KeyboardInterrupt):
-            print("\nJARVIS session ended.")
+            print("\\nJARVIS session ended.")
             return 0
         if not user_text:
             continue
@@ -38,7 +55,7 @@ def main() -> int:
             print("JARVIS session ended.")
             return 0
         if command == "/help":
-            print("Chat normally. /status shows runtime details, /new starts a fresh session, /quit exits.")
+            print("Chat normally. /plan <request> creates a proposal only. /status shows runtime details; /new starts a fresh session.")
             continue
         if command == "/status":
             for key, value in asdict(runtime.status()).items():
@@ -48,9 +65,22 @@ def main() -> int:
             session_id = uuid.uuid4().hex
             print("Started a new conversation session.")
             continue
+        if user_text.startswith("/plan"):
+            request = user_text[len("/plan"):].strip()
+            if not request:
+                print("Usage: /plan <describe what you want JARVIS to do>")
+                continue
+            try:
+                _show_plan(runtime.planner.propose(request))
+            except (PlanValidationError, ProviderError, ValueError) as exc:
+                print(f"JARVIS could not create a safe plan: {exc}")
+            except Exception:
+                runtime.logger.exception("Planning request failed")
+                print("JARVIS could not complete the planning request. No actions were taken.")
+            continue
         try:
             answer = runtime.chat.respond(session_id, user_text)
-            print(f"\nJARVIS > {answer}")
-        except Exception as exc:
+            print(f"\\nJARVIS > {answer}")
+        except Exception:
             runtime.logger.exception("Chat request failed")
-            print(f"\nJARVIS > I couldn't complete that request: {exc}")
+            print("\\nJARVIS > I couldn't complete that request. Check the local log for details.")

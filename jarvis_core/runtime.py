@@ -9,6 +9,7 @@ from .config import JarvisConfig
 from .conversations import ConversationStore
 from .logging_config import configure_logging
 from .memory import MemoryStore
+from .planning import ActionPlanner
 from .providers import create_provider
 from .providers.base import ModelProvider, ProviderError
 from .security import SecurityPolicy
@@ -36,26 +37,28 @@ class JarvisRuntime:
         self.memory = MemoryStore(self.config.database_path)
         self.provider: ModelProvider | None = provider
         self.chat: ChatService | None = None
+        self.planner: ActionPlanner | None = None
         if self.provider is None and self.config.provider:
             try:
                 self.provider = create_provider(self.config.provider, self.config.model)
             except ProviderError as exc:
                 self.logger.warning("Model provider unavailable: %s", exc)
         if self.provider is not None:
-            self.chat = ChatService(
-                self.provider,
-                self.conversations,
-                self.memory,
-                memory_enabled=self.config.memory_enabled,
-            )
+            self._connect_services()
         self.logger.info("JARVIS runtime initialized.")
+
+    def _connect_services(self) -> None:
+        if self.provider is None:
+            return
+        self.chat = ChatService(
+            self.provider, self.conversations, self.memory,
+            memory_enabled=self.config.memory_enabled,
+        )
+        self.planner = ActionPlanner(self.provider, self.tools)
 
     def connect_provider(self, provider: ModelProvider) -> None:
         self.provider = provider
-        self.chat = ChatService(
-            provider, self.conversations, self.memory,
-            memory_enabled=self.config.memory_enabled,
-        )
+        self._connect_services()
         self.logger.info("Model provider connected: %s (%s)", provider.name, provider.model)
 
     def status(self) -> RuntimeStatus:

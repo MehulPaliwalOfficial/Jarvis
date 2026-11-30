@@ -17,25 +17,26 @@ Conversation and session coordinator
         |
 Provider interface ---- Local conversation and opt-in memory
         |
-Planner and structured action proposals
+Intent interpretation and structured action proposals
         |
-Permission policy and confirmation UI
+Permission policy and confirmation interface
         |
 Typed capability registry
         |
-Feature adapters (files, browser, apps, devices, communication)
+Feature adapters (files, browser, apps, automation, communication)
 ```
 
 ## Implemented foundation
 
-- `jarvis_core/config.py`: environment-driven configuration; secrets are not stored in tracked files.
+- `jarvis_core/config.py`: environment-driven configuration.
 - `jarvis_core/logging_config.py`: centralized rotating logs.
 - `jarvis_core/security.py`: permission decisions; arbitrary execution is denied.
 - `jarvis_core/tools.py`: typed capability registry and enforcement boundary.
 - `jarvis_core/memory.py`: explicit local SQLite memory CRUD; semantic retrieval is not implemented.
 - `jarvis_core/conversations.py`: isolated, persistent SQLite sessions.
 - `jarvis_core/providers/`: provider-neutral contract plus OpenAI-compatible and Gemini REST adapters.
-- `jarvis_core/chat.py`: conversation orchestration; provider output remains plain text and cannot invoke tools.
+- `jarvis_core/chat.py`: conversation orchestration; provider output remains plain text.
+- `jarvis_core/planning.py`: bounded structured proposals validated against registered tools; no execution path.
 - `jarvis_core/runtime.py`: composition root.
 - `run_jarvis.py`: CLI launcher.
 
@@ -50,19 +51,35 @@ default and can be enabled with `JARVIS_MEMORY_ENABLED=true`. Memory entries are
 only added through explicit application calls; the chat loop does not silently
 save personal details.
 
+## Planning contract
+
+The planner returns a bounded JSON plan. Each step must name a registered tool,
+have a short purpose, and use JSON-compatible arguments. Unknown tools, malformed
+plans, excessive nesting, and plans that mix clarification with actions are rejected.
+A plan is a proposal only. A separate approval interface and execution service must
+be implemented before any action can run.
+
 ## Next milestones
 
-1. Build a structured action proposal format and a separate confirmation interface.
-2. Add a task planner that cannot bypass tool permissions.
-3. Migrate safe read-only feature adapters (system status, weather/search) with tests.
-4. Add voice input/output as interruptible asynchronous services.
-5. Add semantic memory and document indexing behind a replaceable backend.
-6. Add desktop UI and MCP connectors with per-tool access scopes.
-7. Consider multi-agent planning only after one-agent task execution is reliable.
+1. Add schemas for tool arguments and an auditable approval service.
+2. Migrate safe read-only adapters (system status, weather/search) with tests.
+3. Add voice input/output as interruptible asynchronous services.
+4. Add semantic memory and document indexing behind a replaceable backend.
+5. Add desktop UI and MCP connectors with per-tool access scopes.
+6. Consider multi-agent planning only after one-agent task execution is reliable.
+
+## External design references
+
+- OpenClaw: runtime boundaries, sessions, and extension design.
+- AgentScope: observable agent workflows and explicit orchestration.
+- Official MCP Python SDK: protocol-level integration should use the maintained SDK
+  when MCP client/server support is introduced, rather than a home-grown protocol.
+
+These are architectural references, not copied source code. Re-check upstream
+licenses and versions before adopting implementation code or dependencies.
 
 ## Existing modules
 
 The original `Brain/`, `Body/`, `Core/`, and `Features/` trees remain in place.
 They are not imported by the new startup path until each module has been reviewed,
-wrapped, and covered by tests. This avoids activating legacy code with unreviewed
-side effects during startup.
+wrapped, and covered by tests.
