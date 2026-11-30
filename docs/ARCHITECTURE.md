@@ -23,69 +23,54 @@ Permission policy and one-time approval service
         |
 Typed capability registry + argument validation + audit log
         |
-Feature adapters (files, browser, apps, automation, communication)
+Feature adapters (workspace, browser, apps, automation, communication)
 ```
 
 ## Implemented foundation
 
-- `jarvis_core/config.py`: environment-driven configuration.
+- `jarvis_core/config.py`: environment-driven configuration and workspace root.
 - `jarvis_core/logging_config.py`: centralized rotating logs.
 - `jarvis_core/security.py`: permission decisions; arbitrary execution is denied.
-- `jarvis_core/tools.py`: typed capability registry and strict argument validation.
+- `jarvis_core/tools.py`: typed registry; public invocation cannot authorize side effects.
 - `jarvis_core/approval.py`: expiring, one-use approvals bound to exact arguments and SQLite audit events.
-- `jarvis_core/capabilities.py`: basic read-only OS/Python status capability.
+- `jarvis_core/capabilities.py`: system status and workspace capabilities.
+- `jarvis_core/workspace.py`: path-confined local file operations with size and entry limits.
 - `jarvis_core/memory.py`: explicit local SQLite memory CRUD; semantic retrieval is not implemented.
 - `jarvis_core/conversations.py`: isolated, persistent SQLite sessions.
 - `jarvis_core/providers/`: provider-neutral contract plus OpenAI-compatible and Gemini REST adapters.
 - `jarvis_core/chat.py`: conversation orchestration; provider output remains plain text.
-- `jarvis_core/planning.py`: bounded structured proposals validated against registered tools; no execution path.
+- `jarvis_core/planning.py`: bounded structured proposals validated against registered tools.
 - `jarvis_core/runtime.py`: composition root.
 - `run_jarvis.py`: CLI launcher.
 
-## Provider configuration
+## Workspace and approval boundary
 
-Use `JARVIS_PROVIDER=gemini` with `GEMINI_API_KEY`, or
-`JARVIS_PROVIDER=openai` with `OPENAI_API_KEY`. Optional `JARVIS_MODEL`
-selects the model. OpenAI-compatible endpoints can use `OPENAI_BASE_URL`.
+The workspace root defaults to `<JARVIS_HOME>/workspace` and can be changed with
+`JARVIS_WORKSPACE`. Operations reject absolute paths, parent traversal, symbolic
+links, and paths that resolve outside the configured root. Reads are capped at
+256 KiB; new files are capped at 64 KiB and existing files are never overwritten.
+Search is bounded by file count, total bytes, and result count.
 
-Conversation history is stored locally in SQLite. Memory context is disabled by
-default and can be enabled with `JARVIS_MEMORY_ENABLED=true`. Memory entries are
-only added through explicit application calls; the chat loop does not silently
-save personal details.
-
-## Planning and execution boundary
-
-The planner returns a bounded JSON plan. Each step must name a registered tool,
-have a short purpose, and use JSON-compatible arguments. Unknown tools, malformed
-plans, excessive nesting, and plans that mix clarification with actions are rejected.
-
-The execution gateway validates arguments again at the boundary. Read-only tools
-can run directly. Side-effecting tools require an expiring, one-use approval token
-bound to the exact tool name and canonical arguments. Approval tokens are hashed in
-the local database, and tool attempts are recorded in an audit table. Arbitrary
-execution remains denied. The approval issuer must only be called by a trusted UI
-after the user explicitly approves a clearly displayed action. The present CLI does
-not yet provide that approval UI, so side-effecting capabilities are not exposed.
+The planner never executes actions. `/run` displays its proposal and asks for an
+exact `YES` confirmation before each write. Tokens are short-lived, one-use, and
+bound to the exact tool and arguments. Public registry calls cannot authorize
+side effects; the execution gateway uses an internal authorization boundary.
+Arbitrary execution remains disabled.
 
 ## Next milestones
 
-1. Add a safe workspace file adapter with path containment and read-size limits.
-2. Add a CLI/desktop confirmation interface that previews exact effects before issuing approvals.
-3. Migrate safe read-only adapters (weather/search) with tests.
-4. Add voice input/output as interruptible asynchronous services.
-5. Add semantic memory and document indexing behind a replaceable backend.
-6. Add desktop UI and MCP connectors with per-tool access scopes.
-7. Consider multi-agent planning only after one-agent task execution is reliable.
+1. Add safe read-only browser/search integrations with tests and per-service scopes.
+2. Add application discovery and allowlisted app launching with explicit approval.
+3. Add interruptible voice input/output.
+4. Add semantic memory and document indexing behind a replaceable backend.
+5. Add a desktop control center and scoped MCP connectors.
+6. Consider multi-agent planning only after single-agent task execution is reliable.
 
 ## External design references
 
-- OpenClaw: runtime boundaries, sessions, and extension design.
-- AgentScope: observable agent workflows and explicit orchestration.
-- Official MCP Python SDK: protocol-level integration should use the maintained SDK
-  when MCP client/server support is introduced, rather than a home-grown protocol.
-
-These are architectural references, not copied source code. Re-check upstream
-licenses and versions before adopting implementation code or dependencies.
+OpenClaw, AgentScope, OpenJarvis, ZeroClaw, Khoj, LEANN, and DeepChat informed
+architectural comparisons. These are design references, not copied source code.
+Re-check upstream licenses and versions before adopting implementation code.
 
 ## Existing modules
 
