@@ -5,6 +5,7 @@ import platform
 import sys
 from pathlib import Path
 
+from .app_control import AppController
 from .security import Permission
 from .tools import ToolRegistry, ToolSpec
 from .workspace import Workspace
@@ -22,6 +23,7 @@ def system_status() -> dict[str, str]:
 
 def register_safe_capabilities(registry: ToolRegistry, workspace_root: Path | None = None) -> None:
     workspace = Workspace(workspace_root or (Path.home() / ".jarvis" / "workspace"))
+    apps = AppController()
     registry.register(ToolSpec(
         name="system.status",
         description="Read basic operating-system and Python runtime information.",
