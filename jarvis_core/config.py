@@ -1,8 +1,4 @@
-"""Environment-driven configuration for the JARVIS runtime.
-
-Secrets are read from environment variables only. Do not commit API keys or
-place credentials in tracked JSON configuration files.
-"""
+"""Environment-driven configuration for the JARVIS runtime."""
 from __future__ import annotations
 
 import os
@@ -21,19 +17,23 @@ class JarvisConfig:
 
     @classmethod
     def from_env(cls) -> "JarvisConfig":
-        home = Path.home()
         configured_home = os.getenv("JARVIS_HOME")
-        data_dir = Path(configured_home).expanduser() if configured_home else home / ".jarvis"
+        data_dir = Path(configured_home).expanduser() if configured_home else Path.home() / ".jarvis"
         level = os.getenv("JARVIS_LOG_LEVEL", "INFO").upper()
         if level not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
             level = "INFO"
-
         memory_value = os.getenv("JARVIS_MEMORY_ENABLED", "false").strip().lower()
+        provider = os.getenv("JARVIS_PROVIDER") or None
+        if provider is None:
+            if os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"):
+                provider = "gemini"
+            elif os.getenv("OPENAI_API_KEY"):
+                provider = "openai"
         return cls(
             app_name="JARVIS",
             data_dir=data_dir.resolve(),
             log_level=level,
-            provider=os.getenv("JARVIS_PROVIDER") or None,
+            provider=provider,
             model=os.getenv("JARVIS_MODEL") or None,
             memory_enabled=memory_value in {"1", "true", "yes", "on"},
         )

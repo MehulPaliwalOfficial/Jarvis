@@ -15,7 +15,7 @@ Desktop / CLI / Voice
         |
 Conversation and session coordinator
         |
-Provider interface ---- Context and memory
+Provider interface ---- Local conversation and opt-in memory
         |
 Planner and structured action proposals
         |
@@ -26,37 +26,43 @@ Typed capability registry
 Feature adapters (files, browser, apps, devices, communication)
 ```
 
-The permission policy is an independent enforcement point. A model response or
-planner decision cannot override it. Read-only operations are permitted by default;
-side-effecting operations require confirmation; arbitrary shell/code execution is
-denied until a sandbox is implemented.
+## Implemented foundation
 
-## Current foundation
-
-- `jarvis_core/config.py`: environment-driven configuration; secrets are not read
-  from tracked JSON files.
+- `jarvis_core/config.py`: environment-driven configuration; secrets are not stored in tracked files.
 - `jarvis_core/logging_config.py`: centralized rotating logs.
-- `jarvis_core/security.py`: permission decisions.
-- `jarvis_core/tools.py`: typed tool registry and enforcement boundary.
-- `jarvis_core/memory.py`: explicit local SQLite memory CRUD. This is not vector
-  search; semantic retrieval is a later adapter.
+- `jarvis_core/security.py`: permission decisions; arbitrary execution is denied.
+- `jarvis_core/tools.py`: typed capability registry and enforcement boundary.
+- `jarvis_core/memory.py`: explicit local SQLite memory CRUD; semantic retrieval is not implemented.
+- `jarvis_core/conversations.py`: isolated, persistent SQLite sessions.
+- `jarvis_core/providers/`: provider-neutral contract plus OpenAI-compatible and Gemini REST adapters.
+- `jarvis_core/chat.py`: conversation orchestration; provider output remains plain text and cannot invoke tools.
 - `jarvis_core/runtime.py`: composition root.
-- `run_jarvis.py`: safe development launcher.
+- `run_jarvis.py`: CLI launcher.
+
+## Provider configuration
+
+Use `JARVIS_PROVIDER=gemini` with `GEMINI_API_KEY`, or
+`JARVIS_PROVIDER=openai` with `OPENAI_API_KEY`. Optional `JARVIS_MODEL`
+selects the model. OpenAI-compatible endpoints can use `OPENAI_BASE_URL`.
+
+Conversation history is stored locally in SQLite. Memory context is disabled by
+default and can be enabled with `JARVIS_MEMORY_ENABLED=true`. Memory entries are
+only added through explicit application calls; the chat loop does not silently
+save personal details.
 
 ## Next milestones
 
-1. Add provider protocol and a single OpenAI/Gemini/local-model adapter interface.
-2. Add structured conversation/session persistence with opt-in controls.
-3. Add confirmation UX and audited tool execution.
-4. Migrate existing file, app, browser, and automation features as adapters.
-5. Add voice input/output as interruptible asynchronous services.
-6. Add semantic memory and document indexing behind a replaceable backend.
-7. Add desktop UI and MCP connectors.
-8. Consider multi-agent planning only after one-agent task execution is reliable.
+1. Build a structured action proposal format and a separate confirmation interface.
+2. Add a task planner that cannot bypass tool permissions.
+3. Migrate safe read-only feature adapters (system status, weather/search) with tests.
+4. Add voice input/output as interruptible asynchronous services.
+5. Add semantic memory and document indexing behind a replaceable backend.
+6. Add desktop UI and MCP connectors with per-tool access scopes.
+7. Consider multi-agent planning only after one-agent task execution is reliable.
 
 ## Existing modules
 
 The original `Brain/`, `Body/`, `Core/`, and `Features/` trees remain in place.
-They are not imported by the new foundation until each module has been reviewed,
-wrapped, and covered by tests. This avoids accidentally activating legacy code with
-unreviewed side effects during startup.
+They are not imported by the new startup path until each module has been reviewed,
+wrapped, and covered by tests. This avoids activating legacy code with unreviewed
+side effects during startup.

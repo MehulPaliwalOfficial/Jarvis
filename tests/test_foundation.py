@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from jarvis_core.config import JarvisConfig
 from jarvis_core.memory import MemoryStore
 from jarvis_core.security import Permission, SecurityPolicy
 from jarvis_core.tools import ToolRegistry, ToolSpec
@@ -64,6 +65,13 @@ class MemoryStoreTests(unittest.TestCase):
             self.assertEqual(len(store.search("concise")), 1)
             self.assertTrue(store.forget(memory_id))
             self.assertEqual(store.search("concise"), [])
+
+
+class ConfigTests(unittest.TestCase):
+    def test_config_defaults_memory_off(self) -> None:
+        config = JarvisConfig("JARVIS", Path(tempfile.gettempdir()), "INFO", None, None, False)
+        self.assertFalse(config.memory_enabled)
+        self.assertEqual(config.app_name, "JARVIS")
 
 
 if __name__ == "__main__":

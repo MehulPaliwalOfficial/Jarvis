@@ -1,41 +1,56 @@
-"""Minimal safe launcher while model and desktop adapters are developed."""
+"""Minimal conversational launcher for the JARVIS runtime."""
 from __future__ import annotations
 
 from dataclasses import asdict
+import uuid
 
+from .providers import create_provider
+from .providers.base import ProviderError
 from .runtime import JarvisRuntime
 
 
 def main() -> int:
     runtime = JarvisRuntime()
-    status = runtime.status()
+    if runtime.provider is None:
+        try:
+            runtime.connect_provider(create_provider(runtime.config.provider, runtime.config.model))
+        except ProviderError as exc:
+            print(f"\nJARVIS: {exc}")
+            print("Set JARVIS_PROVIDER and the matching API key, then launch again.")
+            return 2
 
-    print(f"\n{status.name} runtime v{status.version}")
-    print("Foundation online. Tool execution is permission-gated.")
-    print("No model provider is connected yet; this build is a runtime foundation.")
-    print("Commands: /help, /status, /tools, /quit")
+    session_id = uuid.uuid4().hex
+    status = runtime.status()
+    print(f"\n{status.name} v{status.version} | provider: {runtime.provider.name} | model: {runtime.provider.model}")
+    print("Conversation is stored locally. Memory recall is opt-in.")
+    print("Commands: /help, /status, /new, /quit")
 
     while True:
         try:
-            command = input("\nYou > ").strip()
+            user_text = input("\nYou > ").strip()
         except (EOFError, KeyboardInterrupt):
             print("\nJARVIS session ended.")
             return 0
-
-        if not command:
+        if not user_text:
             continue
-        if command.lower() in {"/quit", "/exit"}:
+        command = user_text.lower()
+        if command in {"/quit", "/exit"}:
             print("JARVIS session ended.")
             return 0
-        if command.lower() == "/help":
-            print("Use /status to inspect the runtime, /tools to list registered tools, or /quit to exit.")
-        elif command.lower() == "/status":
+        if command == "/help":
+            print("Chat normally. /status shows runtime details, /new starts a fresh session, /quit exits.")
+            continue
+        if command == "/status":
             for key, value in asdict(runtime.status()).items():
                 print(f"{key}: {value}")
-        elif command.lower() == "/tools":
-            tools = runtime.tools.describe()
-            print("No capabilities registered yet." if not tools else tools)
-        else:
-            print("The language-model adapter is not connected in this foundation build.")
-            runtime.logger.info("Received input while no model provider is configured.")
-
+            continue
+        if command == "/new":
+            session_id = uuid.uuid4().hex
+            print("Started a new conversation session.")
+            continue
+        try:
+            answer = runtime.chat.respond(session_id, user_text)
+            print(f"\nJARVIS > {answer}")
+        except Exception as exc:
+            runtime.logger.exception("Chat request failed")
+            print(f"\nJARVIS > I couldn't complete that request: {exc}")

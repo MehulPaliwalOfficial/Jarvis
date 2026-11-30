@@ -1,11 +1,16 @@
-"""Application composition root for the JARVIS foundation."""
+"""Application composition root for the JARVIS runtime."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 from . import __version__
+from .chat import ChatService
 from .config import JarvisConfig
+from .conversations import ConversationStore
 from .logging_config import configure_logging
+from .memory import MemoryStore
+from .providers import create_provider
+from .providers.base import ModelProvider, ProviderError
 from .security import SecurityPolicy
 from .tools import ToolRegistry
 
@@ -21,19 +26,43 @@ class RuntimeStatus:
 
 
 class JarvisRuntime:
-    def __init__(self, config: JarvisConfig | None = None) -> None:
+    def __init__(self, config: JarvisConfig | None = None, provider: ModelProvider | None = None) -> None:
         self.config = config or JarvisConfig.from_env()
         self.config.ensure_directories()
         self.logger = configure_logging(self.config.logs_dir, self.config.log_level)
         self.policy = SecurityPolicy()
         self.tools = ToolRegistry(self.policy)
+        self.conversations = ConversationStore(self.config.database_path)
+        self.memory = MemoryStore(self.config.database_path)
+        self.provider: ModelProvider | None = provider
+        self.chat: ChatService | None = None
+        if self.provider is None and self.config.provider:
+            try:
+                self.provider = create_provider(self.config.provider, self.config.model)
+            except ProviderError as exc:
+                self.logger.warning("Model provider unavailable: %s", exc)
+        if self.provider is not None:
+            self.chat = ChatService(
+                self.provider,
+                self.conversations,
+                self.memory,
+                memory_enabled=self.config.memory_enabled,
+            )
         self.logger.info("JARVIS runtime initialized.")
+
+    def connect_provider(self, provider: ModelProvider) -> None:
+        self.provider = provider
+        self.chat = ChatService(
+            provider, self.conversations, self.memory,
+            memory_enabled=self.config.memory_enabled,
+        )
+        self.logger.info("Model provider connected: %s (%s)", provider.name, provider.model)
 
     def status(self) -> RuntimeStatus:
         return RuntimeStatus(
             name=self.config.app_name,
             version=__version__,
-            provider_configured=bool(self.config.provider and self.config.model),
+            provider_configured=self.provider is not None,
             memory_enabled=self.config.memory_enabled,
             registered_tools=len(self.tools.describe()),
         )
