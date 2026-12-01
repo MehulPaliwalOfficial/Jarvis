@@ -9,7 +9,7 @@ from .security import Permission
 from .tools import ToolRegistry, ToolSpec
 from .workspace import Workspace
 from .memory import MemoryStore
-from .web_search import search_web
+from .web_search import search_web\nfrom .reminders import ReminderStore
 
 
 def system_status() -> dict[str, str]:
@@ -22,7 +22,7 @@ def system_status() -> dict[str, str]:
     }
 
 
-def register_safe_capabilities(registry: ToolRegistry, workspace_root: Path | None = None, memory_store: MemoryStore | None = None) -> None:
+def register_safe_capabilities(registry: ToolRegistry, workspace_root: Path | None = None, memory_store: MemoryStore | None = None, reminder_store: ReminderStore | None = None) -> None:
     workspace = Workspace(workspace_root or (Path.home() / ".jarvis" / "workspace"))
     apps = AppController()
     if memory_store is not None:
