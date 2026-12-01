@@ -81,3 +81,8 @@ Re-check upstream licenses and versions before adopting implementation code.
 The original `Brain/`, `Body/`, `Core/`, and `Features/` trees remain in place.
 They are not imported by the new startup path until each module has been reviewed,
 wrapped, and covered by tests.
+
+
+## Local reminders
+
+The current runtime initializes a SQLite-backed `ReminderStore`. Read-only capabilities list reminders and query overdue items; create and complete operations are routed through the one-time approval gateway. Timestamps are normalized to UTC and require an explicit timezone offset. This is storage and due-state querying only: no background process, OS notification integration, or guarantee of alert delivery is implemented yet.
