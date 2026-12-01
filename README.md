@@ -59,7 +59,9 @@ Set `JARVIS_MEMORY_ENABLED=true` to opt in to matching saved memories as model c
 ## Local reminders
 
 JARVIS can store reminders in its local SQLite database, list upcoming items, report
-which reminders are already due, and mark reminders complete. Creating and completing
+which reminders are already due, and mark reminders complete. The desktop app checks
+for due reminders at startup and provides Reminders and Due controls plus `/reminders`
+and `/due` commands. Creating and completing
 a reminder require explicit approval. Due times must be ISO-8601 timestamps with an
 explicit timezone offset (for example, `2027-01-01T09:00:00+05:30`). This is persistent
 reminder storage, not a background scheduler: JARVIS does not yet wake itself up or
