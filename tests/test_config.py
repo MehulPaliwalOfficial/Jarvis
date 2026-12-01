@@ -21,7 +21,10 @@ class ConfigEnvironmentTests(unittest.TestCase):
             self.assertIsNone(config.provider)
 
     def test_provider_is_detected_from_available_key(self):
-        with patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"}, clear=True):
+        with patch.dict("os.environ", {
+            "GEMINI_API_KEY": "test-key",
+            "JARVIS_HOME": str(Path.cwd()),
+        }, clear=True):
             config = JarvisConfig.from_env()
         self.assertEqual(config.provider, "gemini")
 
@@ -31,6 +34,7 @@ class ConfigEnvironmentTests(unittest.TestCase):
             "JARVIS_PROVIDER": "openai",
             "JARVIS_MODEL": "test-model",
             "JARVIS_MEMORY_ENABLED": "yes",
+            "JARVIS_HOME": str(Path.cwd()),
         }, clear=True):
             config = JarvisConfig.from_env()
         self.assertEqual(config.provider, "openai")
@@ -38,7 +42,10 @@ class ConfigEnvironmentTests(unittest.TestCase):
         self.assertTrue(config.memory_enabled)
 
     def test_invalid_log_level_falls_back_to_info(self):
-        with patch.dict("os.environ", {"JARVIS_LOG_LEVEL": "TRACE"}, clear=True):
+        with patch.dict("os.environ", {
+            "JARVIS_LOG_LEVEL": "TRACE",
+            "JARVIS_HOME": str(Path.cwd()),
+        }, clear=True):
             config = JarvisConfig.from_env()
         self.assertEqual(config.log_level, "INFO")
 
