@@ -35,11 +35,11 @@ class JarvisRuntime:
         self.logger = configure_logging(self.config.logs_dir, self.config.log_level)
         self.policy = SecurityPolicy()
         self.tools = ToolRegistry(self.policy)
-        register_safe_capabilities(self.tools, self.config.workspace_dir)
+        self.memory = MemoryStore(self.config.database_path)
+        register_safe_capabilities(self.tools, self.config.workspace_dir, self.memory)
         self.approvals = ApprovalStore(self.config.database_path)
         self.execution = ToolExecutionService(self.tools, self.approvals)
         self.conversations = ConversationStore(self.config.database_path)
-        self.memory = MemoryStore(self.config.database_path)
         self.provider: ModelProvider | None = provider
         self.chat: ChatService | None = None
         self.planner: ActionPlanner | None = None
