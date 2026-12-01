@@ -17,7 +17,7 @@ class DesktopImportTests(unittest.TestCase):
             {"id": 4, "title": "Submit assignment", "due_at": "2027-01-01T03:30:00+00:00"}
         ])
         self.assertIn("#4 — Submit assignment", message)
-        self.assertIn("\\n", message)
+        self.assertIn("\n", message)
 
 
 if __name__ == "__main__":
