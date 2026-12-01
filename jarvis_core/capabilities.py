@@ -9,7 +9,8 @@ from .security import Permission
 from .tools import ToolRegistry, ToolSpec
 from .workspace import Workspace
 from .memory import MemoryStore
-from .web_search import search_web\nfrom .reminders import ReminderStore
+from .web_search import search_web
+from .reminders import ReminderStore
 
 
 def system_status() -> dict[str, str]:
