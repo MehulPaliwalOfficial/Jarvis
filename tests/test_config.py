@@ -11,11 +11,12 @@ from jarvis_core.config import JarvisConfig
 class ConfigEnvironmentTests(unittest.TestCase):
     def test_defaults_are_local_and_memory_is_disabled(self):
         with tempfile.TemporaryDirectory() as home:
-            with patch.object(Path, "home", return_value=Path(home)):
+            expected_home = Path(home).resolve()
+            with patch.object(Path, "home", return_value=expected_home):
                 with patch.dict("os.environ", {}, clear=True):
                     config = JarvisConfig.from_env()
-            self.assertEqual(config.data_dir, Path(home) / ".jarvis")
-            self.assertEqual(config.workspace_dir, Path(home) / ".jarvis" / "workspace")
+            self.assertEqual(config.data_dir, expected_home / ".jarvis")
+            self.assertEqual(config.workspace_dir, expected_home / ".jarvis" / "workspace")
             self.assertFalse(config.memory_enabled)
             self.assertIsNone(config.provider)
 
