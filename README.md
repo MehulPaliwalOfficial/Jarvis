@@ -17,8 +17,10 @@ The `foundation/runtime-v1` development line contains:
 - allowlisted desktop app discovery and approval-gated launch (fixed app IDs; no shell or custom arguments)
 - CLI launcher, automated tests, and CI workflow
 
-This is an early development build. Voice, vision, desktop UI, browser automation,
-and legacy feature adapters are not yet connected to the new runtime.
+The desktop control center is now the default launcher. Chat, local conversation history,
+plan previews, approval prompts, workspace access, and allowlisted app launching are
+available. Voice input/output, camera vision, browser research, semantic memory,
+background automation, and legacy feature adapters are not yet integrated.
 
 ## Requirements
 
@@ -29,7 +31,7 @@ and legacy feature adapters are not yet connected to the new runtime.
 
 Set one provider key in your environment. Never commit keys to Git.
 
-PowerShell (Gemini):
+PowerShell (Gemini; desktop launcher will also prompt for a key if none is configured):
 ```powershell
 $env:JARVIS_PROVIDER="gemini"
 $env:GEMINI_API_KEY="your-key"
@@ -77,8 +79,7 @@ Absolute paths, parent-directory traversal, and symbolic links are rejected.
 ## Run and test
 
 ```bash
-python run_jarvis.py
-python -m unittest discover -s tests -v
+python run_jarvis.py          # Desktop control center (default)\npython run_jarvis.py --cli   # Terminal interface\npython -m unittest discover -s tests -v
 ```
 
 ## Security model
