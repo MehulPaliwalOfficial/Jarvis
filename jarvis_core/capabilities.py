@@ -8,6 +8,7 @@ from .app_control import AppController
 from .security import Permission
 from .tools import ToolRegistry, ToolSpec
 from .workspace import Workspace
+from .memory import MemoryStore
 
 
 def system_status() -> dict[str, str]:
@@ -20,9 +21,34 @@ def system_status() -> dict[str, str]:
     }
 
 
-def register_safe_capabilities(registry: ToolRegistry, workspace_root: Path | None = None) -> None:
+def register_safe_capabilities(registry: ToolRegistry, workspace_root: Path | None = None, memory_store: MemoryStore | None = None) -> None:
     workspace = Workspace(workspace_root or (Path.home() / ".jarvis" / "workspace"))
     apps = AppController()
+    if memory_store is not None:
+        registry.register(ToolSpec(
+            name="memory.search",
+            description="Search explicitly saved local memories for matching text.",
+            permission=Permission.READ,
+            handler=memory_store.search,
+            argument_schema={"query": "string", "limit": "integer"},
+            required_arguments=("query",),
+        ))
+        registry.register(ToolSpec(
+            name="memory.remember",
+            description="Save a memory only after the user approves the exact content.",
+            permission=Permission.WRITE,
+            handler=memory_store.remember,
+            argument_schema={"content": "string"},
+            required_arguments=("content",),
+        ))
+        registry.register(ToolSpec(
+            name="memory.forget",
+            description="Delete one saved memory by its numeric ID after user approval.",
+            permission=Permission.WRITE,
+            handler=memory_store.forget,
+            argument_schema={"memory_id": "integer"},
+            required_arguments=("memory_id",),
+        ))
     registry.register(ToolSpec(
         name="system.status",
         description="Read basic operating-system and Python runtime information.",
