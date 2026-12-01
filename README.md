@@ -23,6 +23,15 @@ available. Camera vision, browser research, semantic memory, background automati
 feature adapters are not yet integrated. Optional push-to-talk and local speech output
 are available through the voice extra described below.
 
+## Windows quick start
+
+1. Install Python 3.11 or newer and enable the Python launcher (`py`).
+2. Double-click `setup_jarvis.bat` once to create the local virtual environment.
+3. Double-click `launch_jarvis.bat` to open the desktop control center.
+4. Enter a Gemini or OpenAI API key when prompted. The key is kept in the running process and is not saved by JARVIS.
+
+For terminal mode, run `launch_jarvis.bat --cli`.
+
 ## Requirements
 
 - Python 3.11 or newer
