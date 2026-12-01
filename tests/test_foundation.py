@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from jarvis_core.capabilities import register_safe_capabilities
 from jarvis_core.config import JarvisConfig
 from jarvis_core.memory import MemoryStore
 from jarvis_core.security import Permission, SecurityPolicy
