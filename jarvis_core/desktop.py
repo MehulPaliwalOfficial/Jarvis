@@ -12,6 +12,7 @@ from .planning import PlanValidationError
 from .providers import create_provider
 from .providers.base import ProviderError
 from .runtime import JarvisRuntime
+from .voice import VoiceService, VoiceUnavailable
 
 
 class JarvisDesktop:
@@ -21,6 +22,7 @@ class JarvisDesktop:
         self.root.geometry("980x700")
         self.root.minsize(720, 520)
         self.runtime = JarvisRuntime()
+        self.voice = VoiceService()
         self.session_id = uuid.uuid4().hex
         self.events: queue.Queue[tuple[str, object]] = queue.Queue()
         self._configure_theme()
@@ -73,6 +75,11 @@ class JarvisDesktop:
         self.send_button.pack(side="left", padx=(8, 0))
         ttk.Button(controls, text="New chat", command=self.new_chat).pack(side="left", padx=(8, 0))
         ttk.Button(controls, text="Help", command=self.show_help).pack(side="left", padx=(8, 0))
+        self.voice_button = ttk.Button(outer, text="Push to talk (audio sent to Google for transcription)", command=self.listen, state="normal" if self.voice.input_available else "disabled")
+        self.voice_button.pack(anchor="w", pady=(8, 0))
+        self.speak_replies = tk.BooleanVar(value=False)
+        self.speak_toggle = ttk.Checkbutton(outer, text="Read JARVIS replies aloud (local speech)", variable=self.speak_replies, state="normal" if self.voice.output_available else "disabled")
+        self.speak_toggle.pack(anchor="w", pady=(4, 0))
         self._append("system", "JARVIS desktop is ready. Connect a model provider to begin.")
 
     def _configure_provider(self) -> None:
@@ -151,12 +158,12 @@ class JarvisDesktop:
             return
         self._start_task(lambda: self.runtime.chat.respond(self.session_id, text))
 
-    def _start_task(self, task) -> None:
+    def _start_task(self, task, *, result_kind: str = "result") -> None:
         self._set_busy(True)
         def worker() -> None:
             try:
                 value = task()
-                self.events.put(("result", value))
+                self.events.put((result_kind, value))
             except (ProviderError, PlanValidationError, ValueError) as exc:
                 self.events.put(("error", str(exc)))
             except Exception:
@@ -205,15 +212,34 @@ class JarvisDesktop:
             lines.append(f"Completed {step.tool}: {result.value}")
         return "\n".join(lines + ["Requested plan finished."])
 
+    def listen(self) -> None:
+        if not self.voice.input_available:
+            self._append("system", "Voice input is not installed. See requirements-voice.txt.")
+            return
+        self._append("system", "Listening now. This is a one-time recording; audio is sent to Google for transcription.")
+        self._start_task(self.voice.listen, result_kind="voice_text")
+
     def _drain_events(self) -> None:
         try:
             while True:
                 kind, value = self.events.get_nowait()
                 self._set_busy(False)
-                self._append("jarvis" if kind == "result" else "system", str(value))
+                if kind == "voice_text":
+                    self.message.set(str(value))
+                    self.send()
+                else:
+                    self._append("jarvis" if kind == "result" else "system", str(value))
+                    if kind == "result" and self.speak_replies.get() and self.voice.output_available:
+                        threading.Thread(target=self._speak_safely, args=(str(value),), daemon=True).start()
         except queue.Empty:
             pass
         self.root.after(100, self._drain_events)
+
+    def _speak_safely(self, text: str) -> None:
+        try:
+            self.voice.speak(text)
+        except VoiceUnavailable as exc:
+            self.events.put(("error", str(exc)))
 
     def new_chat(self) -> None:
         self.session_id = uuid.uuid4().hex
