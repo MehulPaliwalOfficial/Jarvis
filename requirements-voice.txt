@@ -1,0 +1,4 @@
+# Optional voice features only. Audio input is sent to Google's speech recognition service.
+SpeechRecognition>=3.10,<4
+PyAudio>=0.2.14
+pyttsx3>=2.90,<3
