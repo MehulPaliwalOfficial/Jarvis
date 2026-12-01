@@ -33,7 +33,7 @@ Feature adapters (workspace, browser, apps, automation, communication)
 - `jarvis_core/security.py`: permission decisions; arbitrary execution is denied.
 - `jarvis_core/tools.py`: typed registry; public invocation cannot authorize side effects.
 - `jarvis_core/approval.py`: expiring, one-use approvals bound to exact arguments and SQLite audit events.
-- `jarvis_core/capabilities.py`: system status, workspace, and allowlisted desktop app capabilities.
+- `jarvis_core/capabilities.py`: system status, workspace, local memory, read-only web search, and allowlisted desktop app capabilities.
 - `jarvis_core/app_control.py`: fixed-ID application discovery and launch without shell execution or caller-supplied arguments.
 - `jarvis_core/workspace.py`: path-confined local file operations with size and entry limits.
 - `jarvis_core/memory.py`: explicit local SQLite memory CRUD; semantic retrieval is not implemented.
@@ -42,7 +42,10 @@ Feature adapters (workspace, browser, apps, automation, communication)
 - `jarvis_core/chat.py`: conversation orchestration; provider output remains plain text.
 - `jarvis_core/planning.py`: bounded structured proposals validated against registered tools.
 - `jarvis_core/runtime.py`: composition root.
-- `run_jarvis.py`: CLI launcher.
+- `jarvis_core/desktop.py`: Tkinter desktop control center with threaded chat/planning, explicit approval dialogs, and optional push-to-talk/local TTS.
+- `jarvis_core/voice.py`: optional explicit microphone capture with cloud transcription and local speech output.
+- `jarvis_core/web_search.py`: bounded read-only DuckDuckGo search; results are untrusted reference material.
+- `run_jarvis.py`: desktop-first launcher; `--cli` selects terminal mode.
 
 ## Workspace and approval boundary
 
@@ -60,11 +63,11 @@ Arbitrary execution remains disabled.
 
 ## Next milestones
 
-1. Add safe read-only browser/search integrations with tests and per-service scopes.
+1. Expand web research with source inspection and clear untrusted-content handling; current search is title/snippet only.
 2. Expand allowlisted application discovery carefully; current launch support is limited to fixed app IDs and explicit approval.
-3. Add interruptible voice input/output.
-4. Add semantic memory and document indexing behind a replaceable backend.
-5. Add a desktop control center and scoped MCP connectors.
+3. Improve optional voice reliability and add an offline speech-recognition option.
+4. Add semantic memory and document indexing behind a replaceable backend; current memory is explicit text matching.
+5. Add scoped MCP connectors and a signed Windows installer/package.
 6. Consider multi-agent planning only after single-agent task execution is reliable.
 
 ## External design references
