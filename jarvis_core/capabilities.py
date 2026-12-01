@@ -9,6 +9,7 @@ from .security import Permission
 from .tools import ToolRegistry, ToolSpec
 from .workspace import Workspace
 from .memory import MemoryStore
+from .web_search import search_web
 
 
 def system_status() -> dict[str, str]:
@@ -49,6 +50,14 @@ def register_safe_capabilities(registry: ToolRegistry, workspace_root: Path | No
             argument_schema={"memory_id": "integer"},
             required_arguments=("memory_id",),
         ))
+    registry.register(ToolSpec(
+        name="web.search",
+        description="Search the public web read-only and return up to five titles, links, and snippets. Search terms are sent to DuckDuckGo.",
+        permission=Permission.READ,
+        handler=search_web,
+        argument_schema={"query": "string", "limit": "integer"},
+        required_arguments=("query",),
+    ))
     registry.register(ToolSpec(
         name="system.status",
         description="Read basic operating-system and Python runtime information.",
