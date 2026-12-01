@@ -5,6 +5,7 @@ import hashlib
 import json
 import secrets
 import sqlite3
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -24,16 +25,17 @@ class ApprovalStore:
         self.database_path = Path(database_path)
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
         self.ttl_seconds = max(30, min(int(ttl_seconds), 600))
-        with self._connect() as db:
-            db.execute("""CREATE TABLE IF NOT EXISTS approvals (
-                token_hash TEXT PRIMARY KEY, action_hash TEXT NOT NULL,
-                expires_at TEXT NOT NULL, consumed_at TEXT
-            )""")
-            db.execute("""CREATE TABLE IF NOT EXISTS tool_audit (
-                id INTEGER PRIMARY KEY AUTOINCREMENT, tool_name TEXT NOT NULL,
-                action_hash TEXT NOT NULL, outcome TEXT NOT NULL,
-                created_at TEXT NOT NULL
-            )""")
+        with closing(self._connect()) as db:
+            with db:
+                db.execute("""CREATE TABLE IF NOT EXISTS approvals (
+                    token_hash TEXT PRIMARY KEY, action_hash TEXT NOT NULL,
+                    expires_at TEXT NOT NULL, consumed_at TEXT
+                )""")
+                db.execute("""CREATE TABLE IF NOT EXISTS tool_audit (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, tool_name TEXT NOT NULL,
+                    action_hash TEXT NOT NULL, outcome TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )""")
 
     def _connect(self) -> sqlite3.Connection:
         return sqlite3.connect(self.database_path, timeout=10)
@@ -45,9 +47,12 @@ class ApprovalStore:
         token = secrets.token_urlsafe(32)
         token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
         expires = (datetime.now(timezone.utc) + timedelta(seconds=self.ttl_seconds)).isoformat()
-        with self._connect() as db:
-            db.execute("INSERT INTO approvals(token_hash, action_hash, expires_at) VALUES (?, ?, ?)",
-                       (token_hash, action_hash, expires))
+        with closing(self._connect()) as db:
+            with db:
+                db.execute(
+                    "INSERT INTO approvals(token_hash, action_hash, expires_at) VALUES (?, ?, ?)",
+                    (token_hash, action_hash, expires),
+                )
         return token
 
     def consume(self, token: str, tool_name: str, arguments: dict[str, Any]) -> bool:
@@ -56,24 +61,32 @@ class ApprovalStore:
         token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
         action_hash = hashlib.sha256(_canonical_action(tool_name, arguments).encode("utf-8")).hexdigest()
         now = datetime.now(timezone.utc).isoformat()
-        with self._connect() as db:
-            cursor = db.execute("""UPDATE approvals SET consumed_at = ?
-                WHERE token_hash = ? AND action_hash = ? AND consumed_at IS NULL AND expires_at >= ?""",
-                (now, token_hash, action_hash, now))
-            return cursor.rowcount == 1
+        with closing(self._connect()) as db:
+            with db:
+                cursor = db.execute(
+                    """UPDATE approvals SET consumed_at = ?
+                       WHERE token_hash = ? AND action_hash = ? AND consumed_at IS NULL AND expires_at >= ?""",
+                    (now, token_hash, action_hash, now),
+                )
+                return cursor.rowcount == 1
 
     def audit(self, tool_name: str, arguments: dict[str, Any], outcome: str) -> None:
         action_hash = hashlib.sha256(_canonical_action(tool_name, arguments).encode("utf-8")).hexdigest()
-        with self._connect() as db:
-            db.execute("INSERT INTO tool_audit(tool_name, action_hash, outcome, created_at) VALUES (?, ?, ?, ?)",
-                       (tool_name, action_hash, outcome[:120], datetime.now(timezone.utc).isoformat()))
+        with closing(self._connect()) as db:
+            with db:
+                db.execute(
+                    "INSERT INTO tool_audit(tool_name, action_hash, outcome, created_at) VALUES (?, ?, ?, ?)",
+                    (tool_name, action_hash, outcome[:120], datetime.now(timezone.utc).isoformat()),
+                )
 
     def recent_audit(self, limit: int = 50) -> list[dict[str, str]]:
         safe_limit = max(1, min(int(limit), 200))
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             db.row_factory = sqlite3.Row
-            rows = db.execute("SELECT tool_name, action_hash, outcome, created_at FROM tool_audit ORDER BY id DESC LIMIT ?",
-                              (safe_limit,)).fetchall()
+            rows = db.execute(
+                "SELECT tool_name, action_hash, outcome, created_at FROM tool_audit ORDER BY id DESC LIMIT ?",
+                (safe_limit,),
+            ).fetchall()
         return [dict(row) for row in rows]
 
 
