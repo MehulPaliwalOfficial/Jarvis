@@ -19,8 +19,9 @@ The `foundation/runtime-v1` development line contains:
 
 The desktop control center is now the default launcher. Chat, local conversation history,
 plan previews, approval prompts, workspace access, and allowlisted app launching are
-available. Voice input/output, camera vision, browser research, semantic memory,
-background automation, and legacy feature adapters are not yet integrated.
+available. Camera vision, browser research, semantic memory, background automation, and legacy
+feature adapters are not yet integrated. Optional push-to-talk and local speech output
+are available through the voice extra described below.
 
 ## Requirements
 
@@ -52,6 +53,14 @@ Use `JARVIS_HOME` to choose the local data directory,
 and `JARVIS_LOG_LEVEL` to change logging verbosity. By default the workspace is
 `<JARVIS_HOME>/workspace`. `JARVIS_MEMORY_ENABLED=true` opts into supplying
 matching saved memories as model context; memory writes remain explicit.
+
+## Optional voice
+
+Install `requirements-voice.txt` to enable the push-to-talk button and local speech output.
+Voice input starts only when you press the button. Captured audio is sent to Google's
+speech-recognition service for transcription; do not use it for private conversations.
+Text-to-speech uses the local `pyttsx3` engine. Voice features are optional and disabled
+when their dependencies or microphone are unavailable.
 
 ## Planning and execution
 
