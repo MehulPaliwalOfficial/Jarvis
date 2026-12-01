@@ -10,7 +10,8 @@ from .chat import ChatService
 from .config import JarvisConfig
 from .conversations import ConversationStore
 from .logging_config import configure_logging
-from .memory import MemoryStore\nfrom .reminders import ReminderStore
+from .memory import MemoryStore
+from .reminders import ReminderStore
 from .planning import ActionPlanner
 from .providers import create_provider
 from .providers.base import ModelProvider, ProviderError
