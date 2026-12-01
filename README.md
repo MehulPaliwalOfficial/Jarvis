@@ -63,6 +63,10 @@ and `JARVIS_LOG_LEVEL` to change logging verbosity. By default the workspace is
 `<JARVIS_HOME>/workspace`. `JARVIS_MEMORY_ENABLED=true` opts into supplying
 matching saved memories as model context; memory writes remain explicit.
 
+## Web search
+
+Use `/run search the web for ...` to request a read-only search. JARVIS sends the search terms to DuckDuckGo and returns a small set of public titles, links, and snippets. It does not sign in, submit forms, click page controls, or perform transactions.
+
 ## Local memory
 
 JARVIS can search explicitly saved memories, save a new memory, and delete a memory by ID.
