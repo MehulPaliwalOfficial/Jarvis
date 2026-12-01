@@ -261,7 +261,7 @@ class JarvisDesktop:
         lines = [heading]
         for item in items:
             lines.append(f"#{item['id']} — {item['title']} — due {item['due_at']}")
-        return "\\n".join(lines)
+        return "\n".join(lines)
 
     def show_reminders(self) -> None:
         self._start_task(
