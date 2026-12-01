@@ -9,7 +9,7 @@ but are not loaded into the safe startup path.
 The `foundation/runtime-v1` development line includes:
 - Desktop control center (Tkinter) and terminal interface
 - Gemini and OpenAI-compatible conversational model adapters
-- Local SQLite conversation history and explicitly managed text memories
+- Local SQLite conversation history, explicitly managed text memories, and persistent local reminders
 - Structured planning, typed capabilities, default-deny permissions, one-time approvals, and an audit trail
 - Confined workspace list/read/search/create-new-file operations
 - Fixed-ID desktop application discovery and approval-gated launch
@@ -55,6 +55,15 @@ Use `JARVIS_HOME` to choose the local data directory, `JARVIS_WORKSPACE` to
 choose the dedicated workspace, and `JARVIS_LOG_LEVEL` to change logging verbosity.
 By default the workspace is `<JARVIS_HOME>/workspace`.
 Set `JARVIS_MEMORY_ENABLED=true` to opt in to matching saved memories as model context.
+
+## Local reminders
+
+JARVIS can store reminders in its local SQLite database, list upcoming items, report
+which reminders are already due, and mark reminders complete. Creating and completing
+a reminder require explicit approval. Due times must be ISO-8601 timestamps with an
+explicit timezone offset (for example, `2027-01-01T09:00:00+05:30`). This is persistent
+reminder storage, not a background scheduler: JARVIS does not yet wake itself up or
+send desktop notifications while closed.
 
 ## Web search
 
