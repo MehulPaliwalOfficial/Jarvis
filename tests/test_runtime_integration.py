@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,22 +21,28 @@ class RuntimeIntegrationTests(unittest.TestCase):
                 model=None,
                 memory_enabled=False,
             )
-            runtime = JarvisRuntime(config=config)
+            logger = logging.getLogger("jarvis")
+            try:
+                runtime = JarvisRuntime(config=config)
 
-            self.assertIsNotNone(runtime.reminders)
-            names = {item["name"] for item in runtime.tools.describe()}
-            self.assertTrue({
-                "reminders.list",
-                "reminders.due",
-                "reminders.add",
-                "reminders.complete",
-            }.issubset(names))
+                self.assertIsNotNone(runtime.reminders)
+                names = {item["name"] for item in runtime.tools.describe()}
+                self.assertTrue({
+                    "reminders.list",
+                    "reminders.due",
+                    "reminders.add",
+                    "reminders.complete",
+                }.issubset(names))
 
-            created = runtime.reminders.add(
-                "Integration check", "2099-01-01T09:00:00+05:30"
-            )
-            self.assertEqual(created["title"], "Integration check")
-            self.assertEqual(runtime.reminders.list()[0]["id"], created["id"])
+                created = runtime.reminders.add(
+                    "Integration check", "2099-01-01T09:00:00+05:30"
+                )
+                self.assertEqual(created["title"], "Integration check")
+                self.assertEqual(runtime.reminders.list()[0]["id"], created["id"])
+            finally:
+                for handler in list(logger.handlers):
+                    logger.removeHandler(handler)
+                    handler.close()
 
 
 if __name__ == "__main__":
