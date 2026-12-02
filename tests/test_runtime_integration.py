@@ -23,7 +23,7 @@ class RuntimeIntegrationTests(unittest.TestCase):
             runtime = JarvisRuntime(config=config)
 
             self.assertIsNotNone(runtime.reminders)
-            names = {item.name for item in runtime.tools.describe()}
+            names = {item["name"] for item in runtime.tools.describe()}
             self.assertTrue({
                 "reminders.list",
                 "reminders.due",
