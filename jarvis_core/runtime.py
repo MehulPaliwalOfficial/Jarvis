@@ -37,7 +37,10 @@ class JarvisRuntime:
         self.policy = SecurityPolicy()
         self.tools = ToolRegistry(self.policy)
         self.memory = MemoryStore(self.config.database_path)
-        register_safe_capabilities(self.tools, self.config.workspace_dir, self.memory)
+        self.reminders = ReminderStore(self.config.database_path)
+        register_safe_capabilities(
+            self.tools, self.config.workspace_dir, self.memory, self.reminders
+        )
         self.approvals = ApprovalStore(self.config.database_path)
         self.execution = ToolExecutionService(self.tools, self.approvals)
         self.conversations = ConversationStore(self.config.database_path)
