@@ -30,6 +30,7 @@ class JarvisDesktop:
         self._configure_provider()
         self._refresh_status()
         self.root.after(100, self._drain_events)
+        self.root.after(800, self.check_due_reminders)
         self.root.protocol("WM_DELETE_WINDOW", self._close)
 
     def _configure_theme(self) -> None:
@@ -75,6 +76,8 @@ class JarvisDesktop:
         self.send_button.pack(side="left", padx=(8, 0))
         ttk.Button(controls, text="New chat", command=self.new_chat).pack(side="left", padx=(8, 0))
         ttk.Button(controls, text="Help", command=self.show_help).pack(side="left", padx=(8, 0))
+        ttk.Button(controls, text="Reminders", command=self.show_reminders).pack(side="left", padx=(8, 0))
+        ttk.Button(controls, text="Due", command=self.check_due_reminders).pack(side="left", padx=(8, 0))
         self.voice_button = ttk.Button(outer, text="Push to talk (audio sent to Google for transcription)", command=self.listen, state="normal" if self.voice.input_available else "disabled")
         self.voice_button.pack(anchor="w", pady=(8, 0))
         self.speak_replies = tk.BooleanVar(value=False)
@@ -148,6 +151,12 @@ class JarvisDesktop:
             return
         if text.lower() == "/status":
             self._append("jarvis", str(self.runtime.status()))
+            return
+        if text.lower() == "/reminders":
+            self.show_reminders()
+            return
+        if text.lower() == "/due":
+            self.check_due_reminders()
             return
         if text.startswith("/plan ") or text.startswith("/run "):
             mode, request = text.split(" ", 1)
@@ -245,8 +254,29 @@ class JarvisDesktop:
         self.session_id = uuid.uuid4().hex
         self._append("system", "Started a fresh conversation. Earlier sessions remain stored locally.")
 
+    def _format_reminders(self, items: list[dict[str, object]], *, due_only: bool = False) -> str:
+        if not items:
+            return "No reminders are currently due." if due_only else "No active reminders."
+        heading = "Reminders due:" if due_only else "Active reminders:"
+        lines = [heading]
+        for item in items:
+            lines.append(f"#{item['id']} — {item['title']} — due {item['due_at']}")
+        return "\n".join(lines)
+
+    def show_reminders(self) -> None:
+        self._start_task(
+            lambda: self._format_reminders(self.runtime.reminders.list()),
+            result_kind="result",
+        )
+
+    def check_due_reminders(self) -> None:
+        self._start_task(
+            lambda: self._format_reminders(self.runtime.reminders.due(), due_only=True),
+            result_kind="result",
+        )
+
     def show_help(self) -> None:
-        self._append("system", "Chat normally. /plan <request> previews a safe plan. /run <request> asks for separate approval before each side effect. /status shows runtime status. /new starts a fresh session. Arbitrary shell/code execution is disabled.")
+        self._append("system", "Chat normally. /plan <request> previews a safe plan. /run <request> asks for separate approval before each side effect. /status shows runtime status. /reminders lists active reminders; /due checks overdue reminders. /new starts a fresh session. Arbitrary shell/code execution is disabled.")
 
     def _close(self) -> None:
         self.root.destroy()

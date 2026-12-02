@@ -43,7 +43,7 @@ class AppControllerTests(unittest.TestCase):
     def test_missing_app_is_not_launched(self):
         controller = AppController(which=lambda _: None, popen=self.popen, trusted_roots=(Path(self.temp.name),))
         with self.assertRaises(AppControlError):
-            controller.launch("text-editor")
+            controller.launch("browser-edge")
         self.popen.assert_not_called()
 
 

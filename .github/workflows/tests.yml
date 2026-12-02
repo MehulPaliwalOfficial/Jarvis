@@ -8,11 +8,20 @@ on:
 
 jobs:
   unit-tests:
-    runs-on: ubuntu-latest
+    name: Python ${{ matrix.python-version }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12"]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
+      - name: Verify Tkinter is importable on Windows
+        if: runner.os == 'Windows'
+        run: python -c "import tkinter; print('Tkinter available')"
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
